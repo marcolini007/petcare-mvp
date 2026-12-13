@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>PetCare — MVP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Guía de estilos PetCare */
+    :root {
+      color-scheme: light;
+      --verde: #17685D;
+      --texto: #20332F;
+      --fondo: #F6F8F6;
+      --superficie: #ffffff;
+      --suave: #E3F2EC;
+      --aviso: #F2C56C;
+      --error: #AD4E49;
+      --borde: #dfe7e3;
+      --gris: #566762;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html {
+      scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+    }
+    body {
+      margin: 0;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      font: 15px/24px Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    img {
+      max-width: 100%;
+    }
+    [hidden]:not([hidden="until-found i"]) {
+      display: none !important;
+    }
+    a {
+      color: var(--verde);
+    }
+    h1 {
+      font-size: 32px;
+      line-height: 40px;
+      margin: 0 0 8px;
+    }
+    h2 {
+      font-size: 24px;
+      line-height: 32px;
+      margin: 32px 0 16px;
+    }
+    h3 {
+      font-size: 18px;
+      line-height: 26px;
+      margin: 8px 0;
+    }
+    .saltar {
+      position: absolute;
+      left: -999px;
+    }
+    .saltar:focus {
+      left: 8px;
+      top: 8px;
+      background: var(--superficie);
+      padding: 8px 12px;
+      border-radius: 8px;
+      z-index: 20;
+    }
+    .lateral {
+      background: var(--superficie);
+      border-right: 1px solid var(--borde);
+      padding: 24px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .marca {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-weight: 700;
+      font-size: 22px;
+      text-decoration: none;
+    }
+    .marca span {
+      background: var(--verde);
+      color: #ffffff;
+      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+    .lema {
+      font-size: 11px;
+      color: var(--gris);
+      margin: 8px 0 24px;
+      letter-spacing: 0.04em;
+    }
+    nav {
+      display: grid;
+      gap: 8px;
+    }
+    nav a {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--texto);
+      font-weight: 500;
+    }
+    nav a i {
+      font-style: normal;
+      width: 20px;
+      text-align: center;
+    }
+    nav a[aria-current="page"] {
+      background: var(--suave);
+      color: var(--verde);
+      font-weight: 600;
+    }
+    .pie-lateral {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--borde);
+    }
+    main {
+      padding: 32px 48px 64px;
+      max-width: 1150px;
+      width: 100%;
+    }
+    main:focus {
+      outline: none;
+    }
+    .sub {
+      color: var(--gris);
+      margin: 0 0 24px;
+    }
+    .panel, .tarjeta {
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .buscador {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 16px;
+      align-items: end;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      font: inherit;
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      border: 1px solid #b9c7c1;
+      border-radius: 10px;
+      background: var(--superficie);
+      color: var(--texto);
+    }
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+    :focus-visible {
+      outline: 3px solid var(--verde);
+      outline-offset: 2px;
+    }
+    .btn {
+      font: 600 15px Inter, system-ui, sans-serif;
+      min-height: 48px;
+      padding: 0 24px;
+      border-radius: 10px;
+      border: 1px solid var(--verde);
+      background: var(--verde);
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      gap: 8px;
+    }
+    .btn.sec {
+      background: var(--superficie);
+      color: var(--verde);
+    }
+    .btn.peligro {
+      background: var(--superficie);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn.pequeno {
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 13px;
+      width: 100%;
+    }
+    .rejilla {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    }
+    .rejilla:has(.categoria) {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+    .categoria {
+      text-decoration: none;
+      color: var(--texto);
+      display: block;
+    }
+    .categoria b {
+      display: block;
+    }
+    .categoria small {
+      color: var(--gris);
+    }
+    .icono {
+      background: var(--suave);
+      color: var(--verde);
+      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .etiqueta {
+      display: inline-block;
+      background: var(--suave);
+      color: var(--verde);
+      border-radius: 8px;
+      padding: 2px 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tarjeta p {
+      margin: 4px 0;
+    }
+    .tarjeta .btn {
+      width: 100%;
+      margin-top: 12px;
+    }
+    .ayuda {
+      font-size: 12px;
+      color: var(--gris);
+      display: block;
+      margin-top: 4px;
+    }
+    .aviso {
+      background: #fdf2df;
+      border-left: 4px solid var(--aviso);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 0 0 16px;
+    }
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 16px 0;
+    }
+    .chips a {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      background: var(--suave);
+      border-radius: 22px;
+      padding: 0 16px;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .formulario {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1fr 1fr;
+    }
+    .formulario .ancho {
+      grid-column: 1 / -1;
+    }
+    .error {
+      color: var(--error);
+      font-size: 13px;
+      margin: 4px 0 0;
+      font-weight: 500;
+    }
+    [aria-invalid="true"] {
+      border-color: var(--error);
+      border-width: 2px;
+    }
+    .lista {
+      display: grid;
+      gap: 12px;
+    }
+    .pill {
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 2px 10px;
+      background: #fdf2df;
+      display: inline-block;
+    }
+    .pill.Confirmada {
+      background: var(--suave);
+      color: var(--verde);
+    }
+    .pill.Rechazada {
+      background: #f8e7e6;
+      color: var(--error);
+    }
+    .acciones {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .acciones .btn {
+      width: auto;
+      margin: 0;
+    }
+    #estado {
+      position: fixed;
+      right: 16px;
+      bottom: 88px;
+      background: var(--texto);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 12px 16px;
+      max-width: calc(100vw - 32px);
+      z-index: 15;
+    }
+    #estado:empty {
+      display: none;
+    }
+    @media (max-width: 900px) {
+      body {
+        display: block;
+        padding-bottom: 88px;
+      }
+      .lateral {
+        position: static;
+        height: auto;
+        border: 0;
+        border-bottom: 1px solid var(--borde);
+        padding: 12px 20px;
+      }
+      .lema, .pie-lateral {
+        display: none;
+      }
+      nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--superficie);
+        border-top: 1px solid var(--borde);
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        padding: 6px;
+        z-index: 10;
+      }
+      nav a {
+        flex-direction: column;
+        gap: 0;
+        justify-content: center;
+        font-size: 11px;
+        line-height: 14px;
+        text-align: center;
+        padding: 4px;
+      }
+      main {
+        padding: 24px 20px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 32px;
+      }
+      .buscador, .formulario {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 600px) {
+      .rejilla:has(.categoria) {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#contenido" onclick="event.preventDefault();document.getElementById('contenido').focus()">Saltar al contenido</a>
+
+  <aside class="lateral">
+    <a class="marca" href="#/inicio"><span>🐾</span>PetCare</a>
+    <p class="lema">CUIDADO CERCA DE TI</p>
+    <nav aria-label="Principal">
+      <a data-ruta="inicio" href="#/inicio"><i>⌂</i>Inicio</a>
+      <a data-ruta="explorar" href="#/explorar"><i>⌕</i>Explorar servicios</a>
+      <a data-ruta="solicitudes" href="#/solicitudes"><i>☰</i>Mis solicitudes</a>
+      <a data-ruta="proveedor" href="#/proveedor"><i>✎</i>Soy proveedor</a>
+    </nav>
+    <div class="pie-lateral">
+      <button type="button" class="btn sec pequeno" id="reiniciar-demo">Reiniciar datos demo</button>
+    </div>
+  </aside>
+
+  <main id="contenido" tabindex="-1"></main>
+  <div id="estado" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    // ---------- Datos de demostración (ficticios) ----------
+    const CATEGORIAS = [
+      { id: 'Veterinaria', icono: '✚', texto: 'Salud y prevención' },
+      { id: 'Peluquería', icono: '✂', texto: 'Higiene y bienestar' },
+      { id: 'Paseo', icono: '🚶', texto: 'Actividad y compañía' },
+      { id: 'Cuidado temporal', icono: '⌂', texto: 'Estancias con cuidado' }
+    ];
+
+    // dias: 0 = domingo ... 6 = sábado
+    const PROVEEDORES_BASE = [
+      {
+        id: 'oliva',
+        nombre: 'Veterinaria Oliva',
+        categoria: 'Veterinaria',
+        zona: 'Chamberí, Madrid',
+        dias: [1, 2, 3, 4, 5],
+        diasTexto: 'Lun–vie',
+        abre: '09:00',
+        cierra: '19:00',
+        contacto: 'contacto@oliva.example',
+        descripcion: 'Consulta general, vacunación y control preventivo para perros y gatos.'
+      },
+      {
+        id: 'mimo',
+        nombre: 'Mimo Peluquería',
+        categoria: 'Peluquería',
+        zona: 'Retiro, Madrid',
+        dias: [2, 3, 4, 5, 6],
+        diasTexto: 'Mar–sáb',
+        abre: '10:00',
+        cierra: '18:00',
+        contacto: 'hola@mimo.example',
+        descripcion: 'Baño, corte y cuidado del pelaje según el tamaño de la mascota.'
+      },
+      {
+        id: 'pasos',
+        nombre: 'Pasos y Patas',
+        categoria: 'Paseo',
+        zona: 'Salamanca, Madrid',
+        dias: [1, 2, 3, 4, 5],
+        diasTexto: 'Lun–vie',
+        abre: '08:00',
+        cierra: '20:00',
+        contacto: 'paseos@pasosypatas.example',
+        descripcion: 'Paseos individuales y en grupos pequeños por zonas cercanas.'
+      },
+      {
+        id: 'huellas',
+        nombre: 'Casa Huellas',
+        categoria: 'Cuidado temporal',
+        zona: 'Chamberí, Madrid',
+        dias: [0, 1, 2, 3, 4, 5, 6],
+        diasTexto: 'Todos los días',
+        abre: '08:00',
+        cierra: '18:00',
+        contacto: 'reservas@casahuellas.example',
+        descripcion: 'Cuidado por horas o por días en un espacio supervisado.'
+      }
+    ];
+
+    // ---------- Persistencia ----------
+    const memoria = {};
+    function leer(clave, defecto) {
+      try {
+        const v = localStorage.getItem(clave);
+        if (v !== null) return JSON.parse(v);
+      } catch (e) {}
+      return Object.prototype.hasOwnProperty.call(memoria, clave) ? memoria[clave] : defecto;
+    }
+    function guardar(clave, valor) {
+      memoria[clave] = valor;
+      try {
+        localStorage.setItem(clave, JSON.stringify(valor));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    function limpiarDemo() {
+      delete memoria.petcare_proveedores;
+      delete memoria.petcare_solicitudes;
+      try {
+        localStorage.removeItem('petcare_proveedores');
+        localStorage.removeItem('petcare_solicitudes');
+      } catch (e) {}
+      render(false);
+      avisar('Datos de demostración restablecidos.');
+    }
+
+    const proveedores = () => leer('petcare_proveedores', PROVEEDORES_BASE);
+    const solicitudes = () => leer('petcare_solicitudes', []);
+
+    // ---------- Utilidades ----------
+    const $ = s => document.querySelector(s);
+    const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c]));
+    const normal = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const hoy = () => {
+      const d = new Date();
+      return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    };
+    const ahora = () => new Date().toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
+    const fechaTexto = f => {
+      if (!f) return '';
+      const d = new Date(f + 'T12:00:00');
+      return Number.isNaN(d.getTime()) ? esc(f) : d.toLocaleDateString('es-CO', { dateStyle: 'long' });
+    };
+
+    let temporizador;
+    function avisar(m) {
+      const el = $('#estado');
+      if (!el) return;
+      el.textContent = m;
+      clearTimeout(temporizador);
+      temporizador = setTimeout(() => { el.textContent = ''; }, 4000);
+    }
+
+    const AVISO = '<p class="aviso">ⓘ La disponibilidad debe confirmarse con el proveedor.</p>';
+
+    function tarjeta(p) {
+      return `
+        <article class="tarjeta">
+          <span class="etiqueta">${esc(p.categoria)}</span>
+          <h3>${esc(p.nombre)}</h3>
+          <p>📍 ${esc(p.zona)}</p>
+          <p>🕘 ${esc(p.diasTexto)} · ${esc(p.abre)}–${esc(p.cierra)}</p>
+          <span class="ayuda">Horario informado</span>
+          <a class="btn sec" href="#/servicio/${encodeURIComponent(p.id)}">Ver detalle</a>
+        </article>
+      `;
+    }
+
+    function buscador(cat = '', zona = '') {
+      return `
+        <form class="panel" id="buscar">
+          <h3>¿Qué necesita tu mascota?</h3>
+          <div class="buscador">
+            <div>
+              <label for="cat">Categoría</label>
+              <select id="cat">
+                <option value="">Todas las categorías</option>
+                ${CATEGORIAS.map(c => `<option value="${esc(c.id)}" ${c.id === cat ? 'selected' : ''}>${esc(c.id)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label for="zona">Zona</label>
+              <input id="zona" placeholder="Ciudad o barrio" value="${esc(zona)}">
+            </div>
+            <button type="submit" class="btn">Buscar servicios</button>
+          </div>
+        </form>
+      `;
+    }
+
+    function activarBuscador() {
+      const form = $('#buscar');
+      if (!form) return;
+      form.onsubmit = e => {
+        e.preventDefault();
+        const destino = '#/explorar/' + encodeURIComponent($('#cat').value) + '/' + encodeURIComponent($('#zona').value.trim());
+        if (location.hash === destino) render();
+        else location.hash = destino;
+      };
+    }
+
+    // ---------- Vistas ----------
+    const vistas = {
+      inicio() {
+        return `
+          <h1>Encuentra el cuidado ideal para tu mascota</h1>
+          <p class="sub">Explora servicios en tu zona y elige con tranquilidad a quién confiar su cuidado.</p>
+          ${buscador()}
+          <h2>Explora por categoría</h2>
+          <div class="rejilla">
+            ${CATEGORIAS.map(c => `
+              <a class="tarjeta categoria" href="#/explorar/${encodeURIComponent(c.id)}/">
+                <span class="icono">${esc(c.icono)}</span>
+                <b>${esc(c.id)}</b>
+                <small>${esc(c.texto)}</small>
+              </a>
+            `).join('')}
+          </div>
+          <h2>Proveedores sugeridos</h2>
+          ${AVISO}
+          <div class="rejilla">
+            ${proveedores().slice(0, 3).map(tarjeta).join('')}
+          </div>
+        `;
+      },
+
+      explorar(cat = '', zona = '') {
+        const lista = proveedores().filter(p =>
+          (!cat || p.categoria === cat) &&
+          (!zona || normal(p.zona).includes(normal(zona)))
+        );
+        const chips = [
+          cat && `<a href="#/explorar//${encodeURIComponent(zona)}" aria-label="Quitar categoría ${esc(cat)}">${esc(cat)} ✕</a>`,
+          zona && `<a href="#/explorar/${encodeURIComponent(cat)}/" aria-label="Quitar zona ${esc(zona)}">${esc(zona)} ✕</a>`
+        ].filter(Boolean).join('');
+
+        return `
+          <h1>Explorar servicios</h1>
+          ${buscador(cat, zona)}
+          <div class="chips">${chips}</div>
+          <p><b>${lista.length}</b> ${lista.length === 1 ? 'resultado' : 'resultados'}</p>
+          ${lista.length
+            ? AVISO + `<div class="rejilla">${lista.map(tarjeta).join('')}</div>`
+            : `<div class="panel">
+                 <h3>No encontramos servicios con esos filtros</h3>
+                 <p>Prueba con otro barrio o revisa todas las opciones.</p>
+                 <a class="btn" href="#/explorar">Quitar filtros</a>
+               </div>`
+          }
+        `;
+      },
+
+      servicio(id) {
+        const p = proveedores().find(x => x.id === id);
+        if (!p) {
+          return '<h1>Servicio no encontrado</h1><p class="sub">El proveedor solicitado no existe.</p><a class="btn" href="#/explorar">Volver a explorar</a>';
+        }
+        return `
+          <a href="#/explorar">← Volver a explorar</a>
+          <h1>${esc(p.nombre)}</h1>
+          <span class="etiqueta">${esc(p.categoria)}</span>
+          <div class="panel" style="margin-top:16px">
+            <p>${esc(p.descripcion)}</p>
+            <p>
+              📍 ${esc(p.zona)}<br>
+              🕘 ${esc(p.diasTexto)} · ${esc(p.abre)}–${esc(p.cierra)} <span class="ayuda" style="display:inline">(horario informado)</span><br>
+              ✉ ${esc(p.contacto)}
+            </p>
+          </div>
+          <h2>Solicitar atención</h2>
+          ${AVISO}
+          <form class="panel formulario" id="solicitar" novalidate>
+            <div>
+              <label for="mascota">Nombre de la mascota *</label>
+              <input id="mascota" maxlength="40" required>
+            </div>
+            <div>
+              <label for="especie">Tipo de mascota *</label>
+              <select id="especie" required>
+                <option value="">Selecciona</option>
+                <option value="Perro">Perro</option>
+                <option value="Gato">Gato</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            <div>
+              <label for="fecha">Fecha *</label>
+              <input type="date" id="fecha" min="${hoy()}" required>
+              <small class="ayuda">Atiende: ${esc(p.diasTexto)} (${esc(p.abre)}–${esc(p.cierra)})</small>
+            </div>
+            <div>
+              <label for="hora">Hora *</label>
+              <input type="time" id="hora" required>
+            </div>
+            <div class="ancho">
+              <label for="mensaje">Mensaje para el proveedor *</label>
+              <textarea id="mensaje" maxlength="300" required></textarea>
+            </div>
+            <div class="ancho">
+              <span class="ayuda">* Campos obligatorios. Enviar no confirma la reserva: el proveedor debe aceptarla. Los datos se guardan solo en este navegador.</span>
+              <button type="submit" class="btn" style="margin-top:12px">Enviar solicitud</button>
+            </div>
+          </form>
+        `;
+      },
+
+      confirmacion(numero) {
+        const s = solicitudes().find(x => x.numero === numero);
+        if (!s) {
+          return '<h1>Solicitud no encontrada</h1><a class="btn" href="#/solicitudes">Ver mis solicitudes</a>';
+        }
+        return `
+          <h1>Solicitud enviada</h1>
+          <div class="panel">
+            <p><b>${esc(s.numero)}</b> · <span class="pill">Pendiente de confirmación</span></p>
+            <p>${esc(s.proveedor)}<br>${esc(s.mascota)} (${esc(s.especie)}) · ${fechaTexto(s.fecha)}, ${esc(s.hora)}</p>
+            <p>Todavía no es una reserva confirmada. Revisa la respuesta en Mis solicitudes.</p>
+            <a class="btn" href="#/solicitudes">Ver mis solicitudes</a>
+          </div>
+        `;
+      },
+
+      solicitudes() {
+        const l = solicitudes();
+        return `
+          <h1>Mis solicitudes</h1>
+          <p class="sub">Consulta el estado de tus peticiones.</p>
+          ${l.length
+            ? `<div class="lista">${l.map(s => fila(s, false)).join('')}</div>`
+            : `<div class="panel">
+                 <p>Aún no tienes solicitudes.</p>
+                 <a class="btn" href="#/explorar">Explorar servicios</a>
+               </div>`
+          }
+        `;
+      },
+
+      proveedor(id) {
+        const lista = proveedores();
+        const p = lista.find(x => x.id === id) || lista[0];
+        const l = solicitudes().filter(s => s.proveedorId === p.id);
+
+        return `
+          <h1>Panel del proveedor</h1>
+          <p class="sub">Vista de demostración para validar la gestión de solicitudes: en esta versión no hay inicio de sesión ni separación por cuenta.</p>
+          <label for="quien">Proveedor</label>
+          <select id="quien">
+            ${lista.map(x => `<option value="${esc(x.id)}" ${x.id === p.id ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}
+          </select>
+
+          <h2>Solicitudes recibidas</h2>
+          ${l.length
+            ? `<div class="lista">${l.map(s => fila(s, true)).join('')}</div>`
+            : '<div class="panel">No hay solicitudes para este proveedor.</div>'
+          }
+
+          <h2>Información del servicio</h2>
+          <form class="panel formulario" id="perfil" data-id="${esc(p.id)}">
+            <div class="ancho">
+              <label for="descripcion">Descripción</label>
+              <textarea id="descripcion" required maxlength="300">${esc(p.descripcion)}</textarea>
+            </div>
+            <div>
+              <label for="abre">Abre</label>
+              <input type="time" id="abre" value="${esc(p.abre)}" required>
+            </div>
+            <div>
+              <label for="cierra">Cierra</label>
+              <input type="time" id="cierra" value="${esc(p.cierra)}" required>
+            </div>
+            <div class="ancho">
+              <label for="contacto">Correo de contacto</label>
+              <input type="email" id="contacto" value="${esc(p.contacto)}" required>
+            </div>
+            <div class="ancho">
+              <button type="submit" class="btn">Guardar cambios</button>
+            </div>
+          </form>
+        `;
+      }
+    };
+
+    function fila(s, gestiona) {
+      const estadoSeguro = ['Pendiente', 'Confirmada', 'Rechazada'].includes(s.estado) ? s.estado : 'Pendiente';
+      const texto = estadoSeguro === 'Pendiente' ? 'Pendiente de confirmación' : estadoSeguro;
+      return `
+        <article class="tarjeta">
+          <span class="pill ${estadoSeguro}">${esc(texto)}</span>
+          <h3>${esc(gestiona ? `${s.mascota} (${s.especie})` : s.proveedor)}</h3>
+          <p>${gestiona ? '' : `${esc(s.mascota)} · `}${fechaTexto(s.fecha)}, ${esc(s.hora)}</p>
+          <p>${esc(s.mensaje)}</p>
+          <span class="ayuda">${esc(s.numero)} · Creada: ${esc(s.creada)} · Actualizada: ${esc(s.actualizada)}</span>
+          ${gestiona && estadoSeguro === 'Pendiente'
+            ? `<div class="acciones">
+                 <button type="button" class="btn" data-numero="${esc(s.numero)}" data-nuevo="Confirmada">Aceptar</button>
+                 <button type="button" class="btn peligro" data-numero="${esc(s.numero)}" data-nuevo="Rechazada">Rechazar</button>
+               </div>`
+            : ''
+          }
+        </article>
+      `;
+    }
+
+    // ---------- Reglas de negocio ----------
+    function validar(p) {
+      const errores = {};
+      ['mascota', 'especie', 'fecha', 'hora', 'mensaje'].forEach(c => {
+        if (!$('#' + c).value.trim()) errores[c] = 'Completa este campo.';
+      });
+      const f = $('#fecha').value;
+      const h = $('#hora').value;
+      if (f && f < hoy()) {
+        errores.fecha = 'La fecha no puede ser anterior a hoy.';
+      } else if (f && !p.dias.includes(new Date(f + 'T12:00:00').getDay())) {
+        errores.fecha = 'Este proveedor atiende: ' + p.diasTexto + '.';
+      }
+      if (h && (h < p.abre || h > p.cierra)) {
+        errores.hora = `Elige una hora entre ${p.abre} y ${p.cierra}.`;
+      } else if (h && f === hoy() && h <= new Date().toTimeString().slice(0, 5)) {
+        errores.hora = 'Esa hora ya pasó.';
+      }
+      return errores;
+    }
+
+    function crearSolicitud(p) {
+      if (!p) return;
+      document.querySelectorAll('.error').forEach(e => e.remove());
+      document.querySelectorAll('[aria-invalid]').forEach(e => {
+        e.removeAttribute('aria-invalid');
+        e.removeAttribute('aria-describedby');
+      });
+
+      const errores = validar(p);
+      const campos = Object.keys(errores);
+      if (campos.length) {
+        campos.forEach(c => {
+          const el = $('#' + c);
+          el.setAttribute('aria-invalid', 'true');
+          el.setAttribute('aria-describedby', 'err-' + c);
+          el.insertAdjacentHTML('afterend', `<p class="error" id="err-${c}">⚠ ${esc(errores[c])}</p>`);
+        });
+        $('#' + campos[0]).focus();
+        avisar('Revisa los campos señalados.');
+        return;
+      }
+
+      const lista = solicitudes();
+      const numero = 'PC-' + String(lista.length + 1).padStart(4, '0');
+      const t = ahora();
+      lista.unshift({
+        numero,
+        proveedorId: p.id,
+        proveedor: p.nombre,
+        mascota: $('#mascota').value.trim(),
+        especie: $('#especie').value,
+        fecha: $('#fecha').value,
+        hora: $('#hora').value,
+        mensaje: $('#mensaje').value.trim(),
+        estado: 'Pendiente',
+        creada: t,
+        actualizada: t
+      });
+
+      if (!guardar('petcare_solicitudes', lista)) {
+        avisar('El navegador no permite guardar: los datos se perderán al recargar.');
+      }
+      $('#estado').textContent = '';
+      location.hash = '#/confirmacion/' + encodeURIComponent(numero);
+    }
+
+    function cambiarEstado(numero, nuevo) {
+      if (!['Confirmada', 'Rechazada'].includes(nuevo)) return;
+      const lista = solicitudes();
+      const s = lista.find(x => x.numero === numero);
+      if (!s || s.estado !== 'Pendiente') return;
+      s.estado = nuevo;
+      s.actualizada = ahora();
+      guardar('petcare_solicitudes', lista);
+      render(false);
+      avisar(`Solicitud ${numero}: ${nuevo.toLowerCase()}.`);
+    }
+
+    // ---------- Navegación ----------
+    function render(mover = true) {
+      const [ruta = 'inicio', ...args] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+      const vista = Object.prototype.hasOwnProperty.call(vistas, ruta) ? ruta : 'inicio';
+      $('#contenido').innerHTML = vistas[vista](...args);
+
+      const activa = { servicio: 'explorar', confirmacion: 'solicitudes' }[vista] || vista;
+      document.querySelectorAll('nav a').forEach(a => {
+        if (a.dataset.ruta === activa) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
+
+      activarBuscador();
+
+      const formSolicitud = $('#solicitar');
+      if (formSolicitud) {
+        formSolicitud.onsubmit = e => {
+          e.preventDefault();
+          crearSolicitud(proveedores().find(x => x.id === args[0]));
+        };
+      }
+
+      const selectQuien = $('#quien');
+      if (selectQuien) {
+        selectQuien.onchange = e => {
+          location.hash = '#/proveedor/' + encodeURIComponent(e.target.value);
+        };
+      }
+
+      document.querySelectorAll('[data-nuevo]').forEach(b => {
+        b.onclick = () => cambiarEstado(b.dataset.numero, b.dataset.nuevo);
+      });
+
+      const formPerfil = $('#perfil');
+      if (formPerfil) {
+        formPerfil.onsubmit = e => {
+          e.preventDefault();
+          if ($('#abre').value >= $('#cierra').value) {
+            return avisar('La hora de cierre debe ser posterior a la de apertura.');
+          }
+          const lista = proveedores().map(x => ({ ...x }));
+          const p = lista.find(x => x.id === e.target.dataset.id);
+          if (!p) return;
+          ['descripcion', 'abre', 'cierra', 'contacto'].forEach(c => {
+            p[c] = $('#' + c).value.trim();
+          });
+          guardar('petcare_proveedores', lista);
+          avisar('Cambios guardados.');
+        };
+      }
+
+      if (mover) {
+        window.scrollTo(0, 0);
+        $('#contenido').focus({ preventScroll: true });
+      }
+    }
+
+    $('#reiniciar-demo').onclick = limpiarDemo;
+    addEventListener('hashchange', () => render());
+    render(false);
+  </script>
+</body>
+</html>
